@@ -100,9 +100,22 @@ Format yang dipakai (sudah diverifikasi di alberthost-baileys v1.0.5):
 - **List message** — banyak pilihan, dikelompokkan per seksi.
 - Formatnya sama persis seperti di starter lilys-baileys sebelumnya — tidak
   ada yang berubah saat pindah library.
-- Paket ini juga mendukung InteractiveMessage v2 (`interactiveButtons`,
-  native flow), tapi modul ini sengaja tidak memakainya dulu karena bentuk
-  balasan kliknya belum bisa diverifikasi tanpa sesi WhatsApp aktif.
+- **Baru 3 Des 2026 — lilys-builder** (`kirimTombolBuilder`,
+  `kirimTombolBuilderV2`, `kirimCarouselBuilder`): pesan interaktif
+  native-flow (`interactiveMessage`, tombol quick_reply + carousel) dari
+  paket `lilys-builder` v1.0.0 (kode di dalamnya v4.7, dari FallEzz,
+  pembuat lilys-baileys). Perhatian: API ASLI v4.7 beda dari README
+  paketnya — README menulis `.text()/.button()/.row()` yang TIDAK ADA;
+  yang benar `setBody/setTitle/setFooter`, `addReply(label, id)`,
+  `addButton(label, id)`, `addCard(kartu)`. Helper builder TIDAK bisa
+  quote pesan, dan gambar carousel di-upload lewat socket. Klik tombol
+  builder dibaca dari `interactiveResponseMessage` (sudah dirutekan ke
+  handler command yang sama), tapi **klik asli dari HP masih belum
+  dites** — butuh pairing + kirim beneran. Satu lagi: begitu
+  `lilys-builder` dimuat, paket itu membuka koneksi jaringan sendiri
+  (kemungkinan cek update) dan menahan proses Node tetap hidup — wajar
+  buat bot yang memang jalan terus, dan bot ini memuatnya secara malas
+  (hanya saat helper builder dipanggil), jadi start bot tidak terpengaruh.
 
 Contoh pemakaian (contoh saja, bukan command aktif):
 
@@ -140,7 +153,31 @@ await kirimDaftar(sock, jid, {
 
 Klik tombol / pilihan list otomatis dirutekan ke handler command yang sama
 (wiring sudah ada di `index.js` lewat `tanganiKlikTombol`) — ID yang diklik
-diteruskan apa adanya, jadi tangani seperti teks command biasa.
+diteruskan apa adanya, jadi tangani seperti teks command biasa. Klik tombol
+builder (native-flow) juga dirutekan lewat jalur yang sama.
+
+```js
+const { kirimTombolBuilder, kirimCarouselBuilder } = require('./lib/buttons')
+
+// 3) Tombol native-flow via lilys-builder (tidak bisa quote)
+await kirimTombolBuilder(sock, jid, {
+    teks: 'Pilih salah satu:',
+    footer: 'AlbertBot',
+    tombol: [
+        { id: '.ping', label: 'Ping' },
+        { id: '.owner', label: 'Owner' }
+    ]
+})
+
+// 4) Carousel via lilys-builder (gambar = URL string atau Buffer)
+await kirimCarouselBuilder(sock, jid, {
+    teks: 'Katalog:',
+    kartu: [
+        { gambar: 'https://contoh.com/a.jpg', judul: 'Panel 1GB',
+          teks: 'Rp1.000', tombol: [{ id: 'panel-1gb', label: 'Beli' }] }
+    ]
+})
+```
 
 ## Catatan penting
 
