@@ -1,0 +1,19 @@
+{
+  "author": "AlbertPurba",
+  "dependencies": {
+    "alberthost-baileys": "^1.0.5",
+    "fflate": "^0.8.3",
+    "file-type": "^16.5.4",
+    "form-data": "^4.0.6",
+    "https-proxy-agent": "^5.0.1",
+    "jimp": "^0.22.12"
+  },
+  "description": "Bot WhatsApp Albert Purba (albertpurba-baileys) pakai library alberthost-baileys v1.0.5; login pairing code, jalan di Termux HP.",
+  "license": "ISC",
+  "main": "index.js",
+  "name": "albertpurba-baileys",
+  "scripts": {
+    "start": "node index.js"
+  },
+  "version": "1.0.0"
+}
