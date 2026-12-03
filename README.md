@@ -179,6 +179,39 @@ await kirimCarouselBuilder(sock, jid, {
 })
 ```
 
+## Helper gaya anitabaileys — `lib/anita.js`
+
+Baru 3 Des 2026 (pilihan Albert: opsi 2). Meniru fitur anitabaileys
+(library socket ESM berbasis Baileys 7.x), tapi **diimplementasi ulang
+supaya jalan di socket alberthost-baileys** — bot TIDAK pindah socket
+dan anitabaileys TIDAK di-install.
+
+- `kirimMedia(sock, jid, media, opsi?, msg?)` — kirim gambar / video /
+  audio / dokumen. Media bisa URL, path file lokal, atau Buffer; jenis
+  ditebak dari ekstensi / isi file (atau isi `opsi.jenis`). Audio bisa
+  jadi voice note (`ptt: true`).
+- `kirimAlbum(sock, jid, item, opsi?, msg?)` — kirim album (gambar/video
+  saja, maks 10 item). Library alberthost mendukung album secara native
+  (`sendMessage` dengan `{ album }`).
+- `kirimKontak(sock, jid, kontak, msg?)` — kirim kontak; nomor boleh
+  `08xx` / `+62` / `62xx` (dinormalisasi ke `62xx` di vCard).
+- `unduhMedia(sock, msg)` — unduh media pesan masuk, kembali Buffer.
+
+Yang TIDAK ada di sini (butuh socket anita asli): LID -> nomor,
+`getName`, mode public/self, `makeInMemoryStore`.
+
+```js
+const { kirimMedia, kirimAlbum, kirimKontak, unduhMedia } = require('./lib/anita')
+
+await kirimMedia(sock, jid, 'https://contoh.com/foto.jpg', { caption: 'Hai!' })
+await kirimAlbum(sock, jid, [
+    { media: 'https://contoh.com/a.jpg' },
+    { media: 'https://contoh.com/b.jpg', caption: 'Foto 2' }
+], { caption: 'Albumku' })
+await kirimKontak(sock, jid, [{ nama: 'Albert Purba', nomor: '6281337667068' }])
+const buf = await unduhMedia(sock, msg)
+```
+
 ## Catatan penting
 
 - Paket `jimp`, `fflate`, `form-data`, `file-type`, dan `https-proxy-agent`
