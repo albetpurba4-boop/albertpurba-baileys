@@ -200,6 +200,28 @@ dan anitabaileys TIDAK di-install.
 Yang TIDAK ada di sini (butuh socket anita asli): LID -> nomor,
 `getName`, mode public/self, `makeInMemoryStore`.
 
+**Bagian 2 (3 Des 2026):** sisa fitur anita juga sudah diimplementasi
+ulang di `lib/anita.js` + di-wire di `index.js`:
+- `InMemoryStore` — simpan pesan/kontak/grup di memori (nempel di
+  `sock.store`, maks 100 pesan terakhir per chat). Peta LID -> nomor
+  terisi otomatis dari pesan masuk kalau WhatsApp menyertakan nomornya.
+- `decodeJid(jid)` — normalisasi JID (buang sufiks perangkat).
+- `dapatkanNama(store, sock, jid)` — nama kontak / judul grup / nomor.
+- `lidKeNomor(store, lid)` / `resolvePN(sock, store, jid)` /
+  `pickPN([jid, ...])` — LID -> nomor. Jujur: kalau nomornya tidak
+  ada di pesan/store, hasilnya `null`, bukan tebakan.
+- `kirimTeks(sock, jid, teks, msg?)` / `balas(sock, msg, teks)`.
+- Mode `public` / `self` — atur di `settings.js` (`MODE`).
+  `public` (default): bot membalas semua orang. `self`: bot hanya
+  memproses perintah dari akun bot sendiri.
+
+```js
+const { InMemoryStore, dapatkanNama, resolvePN } = require('./lib/anita')
+
+const nama = await dapatkanNama(sock.store, sock, jid)
+const nomor = await resolvePN(sock, sock.store, '12345@lid')
+```
+
 ```js
 const { kirimMedia, kirimAlbum, kirimKontak, unduhMedia } = require('./lib/anita')
 

@@ -40,6 +40,11 @@ const {
 // merutekan klik tombol ke handler command yang sama.
 const { tanganiKlikTombol } = require('./lib/buttons')
 
+// Modul helper gaya anitabaileys (lib/anita.js): store pesan/kontak/grup
+// + guard mode public/self. Bot TIDAK pindah socket — semua fitur ini
+// diimplementasi ulang di socket alberthost.
+const { InMemoryStore, apakahBolehProses } = require('./lib/anita')
+
 // Semua pengaturan ada di settings.js — ubah di sana, jangan di sini.
 const settings = require('./settings')
 
@@ -284,6 +289,12 @@ async function mulaiBot(nomorPairing) {
         ...(logger ? { logger } : {})
     })
 
+    // Store pesan/kontak/grup di memori (gaya anitabaileys
+    // makeInMemoryStore) — nempel di sock.store, dipakai command
+    // yang butuh riwayat pesan / nama kontak. Tidak mengubah perilaku
+    // bot, hanya mendengarkan event socket.
+    sock.store = new InMemoryStore().bind(sock)
+
     // Simpan sesi setiap kali ada perubahan (supaya tidak pairing ulang).
     sock.ev.on('creds.update', saveCreds)
 
@@ -341,8 +352,12 @@ async function mulaiBot(nomorPairing) {
     sock.ev.on('messages.upsert', async ({ messages }) => {
         for (const msg of messages) {
             try {
-                if (!msg.message || msg.key.fromMe) continue // abaikan pesan sendiri
+                if (!msg.message) continue
                 if (msg.key.remoteJid === 'status@broadcast') continue // abaikan status WA
+                // Mode public/self (settings.MODE, lihat lib/anita.js):
+                // public = proses semua kecuali pesan sendiri (perilaku
+                // bot selama ini); self = hanya pesan dari akun bot sendiri.
+                if (!apakahBolehProses(settings.MODE, msg)) continue
                 // 1) Klik tombol: dirutekan ke handler command yang sama
                 //    (lihat lib/buttons.js). ID tombol = teks command-nya.
                 if (await tanganiKlikTombol(sock, msg, (teksTombol) => tanganiCommand(sock, msg, teksTombol))) {

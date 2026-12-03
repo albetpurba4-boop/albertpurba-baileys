@@ -18,6 +18,13 @@ module.exports = {
     // Awalan command, contoh: .menu
     PREFIX: '.',
 
+    // Mode bot (gaya anitabaileys sock.public): 'public' atau 'self'.
+    // 'public' (default): bot membalas semua orang, abaikan pesan sendiri.
+    // 'self': bot HANYA memproses perintah dari akun bot sendiri
+    // (ketik command dari HP yang login nomor bot). Ubah ke 'self'
+    // kalau bot tidak boleh dipakai orang lain.
+    MODE: 'public',
+
     // Folder penyimpan sesi login (jangan dihapus kalau tidak mau pairing ulang).
     SESSION_DIR: './session'
 }
